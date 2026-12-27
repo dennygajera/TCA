@@ -7,12 +7,22 @@ struct AddTaskFormView: View {
     
     var body: some View {
         NavigationStack {
-            Form {
-                TextField("Draft name", text: $store.draftName)
-                
-                Toggle("Mark as completed", isOn: $store.draftIsComplete)
+            VStack {
+                Form {
+                    HStack {
+                        TextField("Draft name", text: $store.draftName)
+                        Text("\(store.draftName.count)/\(store.draftNameLimit)")
+                            .foregroundStyle(!store.isDraftNameWithinLimit ? .red : .gray)
+                            .fontWeight(.light)
+                            .font(.caption)
+                    }
+                    Toggle("Mark as completed", isOn: $store.draftIsComplete)
+                }
+                if !store.isDraftNameWithinLimit {
+                    Text("max \(store.draftNameLimit) characters are allowed")
+                        .foregroundStyle(.red)
+                }
             }
-            
             .navigationTitle("Add new task")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

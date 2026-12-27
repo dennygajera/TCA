@@ -7,6 +7,8 @@ struct TaskListFeature {
     @ObservableState
     struct State: Equatable {
         
+        let draftNameLimit = 40
+        
         var draftName = ""
         
         var draftIsComplete: Bool = false
@@ -22,11 +24,15 @@ struct TaskListFeature {
         var isAddTaskPresent: Bool = false
         
         var canSave: Bool {
-            !trimmedDraftName.isEmpty
+            !trimmedDraftName.isEmpty && isDraftNameWithinLimit
         }
         
         var trimmedDraftName: String {
             draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        
+        var isDraftNameWithinLimit: Bool {
+            trimmedDraftName.count <= draftNameLimit
         }
     }
     
