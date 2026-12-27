@@ -13,7 +13,7 @@ struct TaskListFeature {
     
     @ObservableState
     struct State: Equatable {
-        var tasks: [Task]
+        var tasks: [TaskItem]
         
         var totalTasks: Int { tasks.count }
         
@@ -28,11 +28,13 @@ struct TaskListFeature {
         case taskTapped(UUID)
     }
     
+    @Dependency(\.uuid) var uuid
+    
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
             case .addTapped:
-                state.tasks.append(Task(name: "New Item"))
+                state.tasks.append(TaskItem(id: uuid(), name: "New Item"))
                 return .none
                 
             case .deleteTapped(let taskId):

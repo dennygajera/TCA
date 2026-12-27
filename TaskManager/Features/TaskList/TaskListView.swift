@@ -24,23 +24,27 @@ struct TaskListView: View  {
                     Text("\(store.pendingItems) \n Pending" )
                 }
                 
-                ForEach(store.tasks) { task in
-                    HStack {
-                        Button {
-                            store.send(.taskTapped(task.id))
-                        } label: {
-                            Label(task.name, systemImage: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                if store.tasks.count == 0 {
+                    ContentUnavailableView()
+                } else {
+                    ForEach(store.tasks) { task in
+                        HStack {
+                            Button {
+                                store.send(.taskTapped(task.id))
+                            } label: {
+                                Label(task.name, systemImage: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                            }
+                            .buttonStyle(.borderless)
+                            
+                            Spacer()
+                            
+                            Button(role: .destructive) {
+                                store.send(.deleteTapped(task.id))
+                            } label: {
+                                Text("Delete")
+                            }
+                            .buttonStyle(.borderless)
                         }
-                        .buttonStyle(.borderless)
-                        
-                        Spacer()
-                        
-                        Button(role: .destructive) {
-                            store.send(.deleteTapped(task.id))
-                        } label: {
-                            Text("Delete")
-                        }
-                        .buttonStyle(.borderless)
                     }
                 }
             }
@@ -52,6 +56,25 @@ struct TaskListView: View  {
                         Image(systemName: "plus")
                     }
                 }
+        }
+    }
+}
+
+
+struct ContentUnavailableView: View {
+    var body: some View {
+        HStack {
+            Spacer()
+            VStack(spacing: 10) {
+                Image(systemName: "document")
+
+                Text("No tasks available")
+                    .fontWeight(.bold)
+                
+                Text("Tap + add a task.")
+                    .foregroundStyle(.gray)
+            }
+            Spacer()
         }
     }
 }
