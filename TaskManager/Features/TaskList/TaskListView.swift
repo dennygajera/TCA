@@ -3,7 +3,7 @@ import ComposableArchitecture
 
 struct TaskListView: View  {
     
-    let store: StoreOf<TaskListFeature>
+    @Bindable var store: StoreOf<TaskListFeature>
     
     var body: some View {
         
@@ -54,6 +54,9 @@ struct TaskListView: View  {
                     }
                     .accessibilityLabel("Add task")
                 }
+        }
+        .sheet(isPresented: $store.isAddTaskPresent) {
+            AddTaskFormView(store: store)
         }
     }
 }
