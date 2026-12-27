@@ -1,10 +1,3 @@
-//
-//  TaskListView.swift
-//  TaskManager
-//
-//  Created by Darshan Gajera on 27/12/2026.
-//
-
 import SwiftUI
 import ComposableArchitecture
 
