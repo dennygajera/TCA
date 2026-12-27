@@ -22,7 +22,7 @@ struct TaskListFeature {
         var isAddTaskPresent: Bool = false
         
         var canSave: Bool {
-            !draftName.isEmpty
+            !trimmedDraftName.isEmpty
         }
         
         var trimmedDraftName: String {
@@ -72,7 +72,7 @@ struct TaskListFeature {
                 return .none
                 
             case .saveAddTask:
-                guard state.canSave else {
+                guard state.isAddTaskPresent, state.canSave else {
                     return .none
                 }
                 state.tasks.append(TaskItem(id: uuid(), name: state.trimmedDraftName, isCompleted: state.draftIsComplete))
