@@ -56,7 +56,7 @@ struct TaskListView: View  {
                 }
         }
         .sheet(isPresented: $store.isAddTaskPresent) {
-            AddTaskFormView(store: store)
+            AddTaskFormView(store: store.scope(state: \.addTask, action: \.addTask))
         }
     }
 }

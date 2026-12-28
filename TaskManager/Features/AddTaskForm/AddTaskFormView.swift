@@ -3,7 +3,7 @@ import ComposableArchitecture
 
 struct AddTaskFormView: View {
     
-    @Bindable var store: StoreOf<TaskListFeature>
+    @Bindable var store: StoreOf<AddTaskFormFeature>
     
     var body: some View {
         NavigationStack {

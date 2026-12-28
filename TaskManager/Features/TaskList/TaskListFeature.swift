@@ -7,11 +7,7 @@ struct TaskListFeature {
     @ObservableState
     struct State: Equatable {
         
-        let draftNameLimit = 40
-        
-        var draftName = ""
-        
-        var draftIsComplete: Bool = false
+        var addTask = AddTaskFormFeature.State()
         
         var tasks: [TaskItem]
         
@@ -22,27 +18,14 @@ struct TaskListFeature {
         var pendingItems: Int { totalTasks - doneItems }
         
         var isAddTaskPresent: Bool = false
-        
-        var canSave: Bool {
-            !trimmedDraftName.isEmpty && isDraftNameWithinLimit
-        }
-        
-        var trimmedDraftName: String {
-            draftName.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        
-        var isDraftNameWithinLimit: Bool {
-            trimmedDraftName.count <= draftNameLimit
-        }
     }
     
     enum Action: BindableAction {
+        case addTask(AddTaskFormFeature.Action)
         case binding(BindingAction<State>)
         case addTapped
         case deleteTapped(UUID)
         case taskTapped(UUID)
-        case cancelAddTask
-        case saveAddTask
     }
     
     @Dependency(\.uuid) var uuid
@@ -51,16 +34,17 @@ struct TaskListFeature {
         
         BindingReducer()
         
+        Scope(state: \.addTask, action: \.addTask) {
+            AddTaskFormFeature()
+        }
+        
         Reduce { state, action in
             switch action {
-               case .binding:
-                   return .none
             case .addTapped:
                 guard !state.isAddTaskPresent else {
                     return .none
                 }
-                state.draftName = ""
-                state.draftIsComplete = false
+                state.addTask = AddTaskFormFeature.State()
                 state.isAddTaskPresent = true
                 return .none
                 
@@ -73,17 +57,19 @@ struct TaskListFeature {
                 state.tasks[index].isCompleted.toggle()
                 return .none
                 
-            case .cancelAddTask:
+            case .addTask(.cancelAddTask):
                 state.isAddTaskPresent = false
                 return .none
                 
-            case .saveAddTask:
-                guard state.isAddTaskPresent, state.canSave else {
+            case .addTask(.saveAddTask):
+                guard state.isAddTaskPresent, state.addTask.canSave else {
                     return .none
                 }
-                state.tasks.append(TaskItem(id: uuid(), name: state.trimmedDraftName, isCompleted: state.draftIsComplete))
+                state.tasks.append(TaskItem(id: uuid(), name: state.addTask.trimmedDraftName, isCompleted: state .addTask.draftIsComplete))
                 state.isAddTaskPresent = false
                 return .none
+            case .addTask, .binding:
+                   return .none
             }
         }
     }
