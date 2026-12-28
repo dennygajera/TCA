@@ -29,9 +29,34 @@ struct AddTaskFormFeature {
         case binding(BindingAction<State>)
         case cancelAddTask
         case saveAddTask
+        
+        case delegate(Delegate)
+        
+        enum Delegate {
+            case didSave(name: String, isCompleted: Bool)
+            case didCancel
+        }
     }
     
     var body: some Reducer<State, Action> {
+        
         BindingReducer()
+        
+        Reduce { state, action in
+            switch action {
+            case .saveAddTask:
+                guard state.canSave else {
+                    return .none
+                }
+                
+                return .send(.delegate(.didSave(name: state.trimmedDraftName, isCompleted: state.draftIsComplete)))
+                
+            case .cancelAddTask:
+                return .send(.delegate(.didCancel))
+                
+            case .binding, .delegate:
+                return .none
+            }
+        }
     }
 }

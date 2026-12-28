@@ -57,15 +57,15 @@ struct TaskListFeature {
                 state.tasks[index].isCompleted.toggle()
                 return .none
                 
-            case .addTask(.cancelAddTask):
+            case .addTask(.delegate(.didCancel)):
                 state.isAddTaskPresent = false
                 return .none
                 
-            case .addTask(.saveAddTask):
+            case let .addTask(.delegate(.didSave(name, isCompleted))):
                 guard state.isAddTaskPresent, state.addTask.canSave else {
                     return .none
                 }
-                state.tasks.append(TaskItem(id: uuid(), name: state.addTask.trimmedDraftName, isCompleted: state .addTask.draftIsComplete))
+                state.tasks.append(TaskItem(id: uuid(), name: name, isCompleted: isCompleted))
                 state.isAddTaskPresent = false
                 return .none
             case .addTask, .binding:
