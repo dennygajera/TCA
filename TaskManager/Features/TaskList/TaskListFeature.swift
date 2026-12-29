@@ -7,7 +7,9 @@ struct TaskListFeature {
     @ObservableState
     struct State: Equatable {
         
-        var addTask = AddTaskFormFeature.State()
+        var path = StackState<TaskDetailFeature.State>()
+        
+        @Presents var addTask: AddTaskFormFeature.State?
         
         var tasks: [TaskItem]
         
@@ -16,16 +18,17 @@ struct TaskListFeature {
         var doneItems: Int { tasks.filter(\.isCompleted).count }
         
         var pendingItems: Int { totalTasks - doneItems }
-        
-        var isAddTaskPresent: Bool = false
+    
     }
     
     enum Action: BindableAction {
-        case addTask(AddTaskFormFeature.Action)
-        case binding(BindingAction<State>)
+        case addTask(PresentationAction<AddTaskFormFeature.Action>)
         case addTapped
         case deleteTapped(UUID)
+        case radioTapped(UUID)
         case taskTapped(UUID)
+        case path(StackAction<TaskDetailFeature.State, TaskDetailFeature.Action>)
+        case binding(BindingAction<State>)
     }
     
     @Dependency(\.uuid) var uuid
@@ -34,43 +37,47 @@ struct TaskListFeature {
         
         BindingReducer()
         
-        Scope(state: \.addTask, action: \.addTask) {
-            AddTaskFormFeature()
-        }
-        
         Reduce { state, action in
             switch action {
             case .addTapped:
-                guard !state.isAddTaskPresent else {
+                guard state.addTask == nil else {
                     return .none
                 }
-                state.addTask = AddTaskFormFeature.State()
-                state.isAddTaskPresent = true
+                state.addTask = .init()
                 return .none
                 
             case .deleteTapped(let taskId):
                 state.tasks.removeAll {$0.id == taskId }
                 return .none
                 
-            case .taskTapped(let taskId):
+            case .radioTapped(let taskId):
                 guard let index = state.tasks.firstIndex(where: { $0.id == taskId }) else { return .none }
                 state.tasks[index].isCompleted.toggle()
                 return .none
                 
-            case .addTask(.delegate(.didCancel)):
-                state.isAddTaskPresent = false
+            case .taskTapped(let taskId):
+                guard let index = state.tasks.firstIndex(where: { $0.id == taskId }) else { return .none }
+                let task = state.tasks[index]
+                state.path.append(TaskDetailFeature.State(task: task))
+                return .none
+            
+            case .addTask(.presented(.delegate(.didCancel))):
+                state.addTask = nil
                 return .none
                 
-            case let .addTask(.delegate(.didSave(name, isCompleted))):
-                guard state.isAddTaskPresent, state.addTask.canSave else {
-                    return .none
-                }
+            case let .addTask(.presented(.delegate(.didSave(name, isCompleted)))):
                 state.tasks.append(TaskItem(id: uuid(), name: name, isCompleted: isCompleted))
-                state.isAddTaskPresent = false
+                state.addTask = nil
                 return .none
-            case .addTask, .binding:
+            case .addTask, .binding, .path:
                    return .none
             }
+        }
+        .ifLet(\.$addTask, action: \.addTask) {
+            AddTaskFormFeature()
+        }
+        .forEach(\.path, action: \.path) {
+            TaskDetailFeature()
         }
     }
 }

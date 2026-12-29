@@ -7,7 +7,7 @@ struct TaskListView: View  {
     
     var body: some View {
         
-        NavigationStack {
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
             List {
                 HStack {
                     Text("\(store.totalTasks) \n Total" )
@@ -27,9 +27,16 @@ struct TaskListView: View  {
                     ForEach(store.tasks) { task in
                         HStack {
                             Button {
+                                store.send(.radioTapped(task.id))
+                            } label: {
+                                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                            }
+                            .buttonStyle(.borderless)
+                            
+                            Button {
                                 store.send(.taskTapped(task.id))
                             } label: {
-                                Label(task.name, systemImage: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                                Text(task.name)
                             }
                             .buttonStyle(.borderless)
                             
@@ -54,10 +61,12 @@ struct TaskListView: View  {
                     }
                     .accessibilityLabel("Add task")
                 }
+        } destination:  { detailStore in
+            TaskDetailView(store: detailStore)
         }
-        .sheet(isPresented: $store.isAddTaskPresent) {
-            AddTaskFormView(store: store.scope(state: \.addTask, action: \.addTask))
-        }
+        .sheet(item: $store.scope(state: \.addTask, action: \.addTask), content: { store in
+            AddTaskFormView(store: store)
+        })
     }
 }
 
