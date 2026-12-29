@@ -18,7 +18,8 @@ struct TaskListFeature {
         var doneItems: Int { tasks.filter(\.isCompleted).count }
         
         var pendingItems: Int { totalTasks - doneItems }
-    
+        
+        var remoteTasks = RemoteTaskFeature.State()
     }
     
     enum Action {
@@ -28,11 +29,16 @@ struct TaskListFeature {
         case radioTapped(UUID)
         case taskTapped(UUID)
         case path(StackAction<TaskDetailFeature.State, TaskDetailFeature.Action>)
+        case remoteTasks(RemoteTaskFeature.Action)
     }
     
     @Dependency(\.uuid) var uuid
     
     var body: some Reducer<State, Action> {
+        
+        Scope(state: \.remoteTasks, action: \.remoteTasks) {
+            RemoteTaskFeature()
+        }
         
         Reduce { state, action in
             switch action {
@@ -66,7 +72,7 @@ struct TaskListFeature {
                 state.tasks.append(TaskItem(id: uuid(), name: name, isCompleted: isCompleted))
                 state.addTask = nil
                 return .none
-            case .addTask, .path:
+            case .addTask, .path, .remoteTasks:
                    return .none
             }
         }

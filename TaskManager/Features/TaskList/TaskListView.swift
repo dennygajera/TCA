@@ -25,32 +25,17 @@ struct TaskListView: View  {
                     )
                 } else {
                     ForEach(store.tasks) { task in
-                        HStack {
-                            Button {
-                                store.send(.radioTapped(task.id))
-                            } label: {
-                                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-                            }
-                            .buttonStyle(.borderless)
-                            
-                            Button {
-                                store.send(.taskTapped(task.id))
-                            } label: {
-                                Text(task.name)
-                            }
-                            .buttonStyle(.borderless)
-                            
-                            Spacer()
-                            
-                            Button(role: .destructive) {
-                                store.send(.deleteTapped(task.id))
-                            } label: {
-                                Text("Delete")
-                            }
-                            .buttonStyle(.borderless)
+                        RowView(title: task.name, isCompleted: task.isCompleted) {
+                            store.send(.taskTapped(task.id))
+                        } onDeleteTapped: {
+                            store.send(.deleteTapped(task.id))
+                        } onCompetedTapped: {
+                            store.send(.radioTapped(task.id))
                         }
                     }
                 }
+                
+                RemoteTaskSectionView(store: store.scope(state: \.remoteTasks, action: \.remoteTasks))
             }
             .navigationTitle("My Tasks")
                 .toolbar {
@@ -70,3 +55,41 @@ struct TaskListView: View  {
     }
 }
 
+struct RowView: View {
+    
+    let title: String
+    let isCompleted: Bool
+
+    var onTaskTapped: (()-> Void)? = nil
+    var onDeleteTapped: (()-> Void)? = nil
+    var onCompetedTapped: (()-> Void)? = nil
+    
+    var body: some View {
+        
+        HStack {
+            
+            Button {
+                onCompetedTapped?()
+            } label: {
+                Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
+            }
+            .buttonStyle(.borderless)
+            
+            Button {
+                onTaskTapped?()
+            } label: {
+                Text(title)
+            }
+            .buttonStyle(.borderless)
+            
+            Spacer()
+            
+            Button(role: .destructive) {
+                onDeleteTapped?()
+            } label: {
+                Text("Delete")
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+}
