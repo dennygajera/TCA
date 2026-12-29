@@ -21,21 +21,18 @@ struct TaskListFeature {
     
     }
     
-    enum Action: BindableAction {
+    enum Action {
         case addTask(PresentationAction<AddTaskFormFeature.Action>)
         case addTapped
         case deleteTapped(UUID)
         case radioTapped(UUID)
         case taskTapped(UUID)
         case path(StackAction<TaskDetailFeature.State, TaskDetailFeature.Action>)
-        case binding(BindingAction<State>)
     }
     
     @Dependency(\.uuid) var uuid
     
     var body: some Reducer<State, Action> {
-        
-        BindingReducer()
         
         Reduce { state, action in
             switch action {
@@ -69,7 +66,7 @@ struct TaskListFeature {
                 state.tasks.append(TaskItem(id: uuid(), name: name, isCompleted: isCompleted))
                 state.addTask = nil
                 return .none
-            case .addTask, .binding, .path:
+            case .addTask, .path:
                    return .none
             }
         }

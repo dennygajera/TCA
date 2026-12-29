@@ -10,15 +10,9 @@ struct TaskDetailFeature {
     }
     
     enum Action {
-        case backTapped
     }
     
     var body: some Reducer<State, Action> {
-        Reduce { state, action in
-            switch action {
-            case .backTapped:
-                return .none
-            }
-        }
+        EmptyReducer()
     }
 }
