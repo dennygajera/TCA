@@ -4,6 +4,7 @@ import ComposableArchitecture
 @Reducer
 struct RemoteTaskFeature {
     
+    @Dependency(\.remoteTaskClient) var remoteTaskClient
     enum LoadingPhase: Equatable {
         case ideal
         case loading
@@ -36,9 +37,9 @@ struct RemoteTaskFeature {
                 }
                 state.phase = .loading
                 
-                return .run { send in
+                return .run { [remoteTaskClient] send in
                     print("caling api")
-                    let tasks = try await RemoteTaskAPI.fetch()
+                    let tasks = try await remoteTaskClient.fetch()
                     await send(.taskLoaded(tasks))
                 } catch: { error, send in
                     await send(.taskFailed(error.localizedDescription))
@@ -62,4 +63,3 @@ struct RemoteTaskFeature {
         }
     }
 }
-
