@@ -13,6 +13,16 @@ extension RemoteTaskClient: DependencyKey {
     }
     
     static let testValue = Self()
+    
+    static let previewValue = Self {
+        [
+            RemoteTask(
+                id: 1,
+                title: "Preview task",
+                completed: false
+            )
+        ]
+    }
 }
 
 extension DependencyValues {
